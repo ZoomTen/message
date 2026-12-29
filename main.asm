@@ -11,6 +11,7 @@ def rIE   equ $ffff
 SECTION "ram", wram0[$c000]
 
 wBuffer:: ds 20 * 32
+wNpal:: db
 
 SECTION "vblank_vec", rom0[$40]
 
@@ -52,32 +53,14 @@ Init:
   or b
   jr nz, .copy
 
-; clr buffer with spaces
-  ld hl, wBuffer
-  ld bc, 20 * 32
-.clr
-  xor a
-  ld [hli], a
-  dec bc
-  ld a, c
-  or b
-  jr nz, .clr
+  call cls
 
   ld a, %1 ; only vblank
   ldh [rIE], a
   ei
 
-; palette
-  ld a, %10000000 | $00
-  ldh [rBGPI], a
-
-  ld c, pal.end-pal
-  ld hl, pal
-.pal_copy
-  ld a, [hli]
-  ldh [rBGPD], a
-  dec c
-  jr nz, .pal_copy
+  xor a
+  ld [wNpal], a
 
 ; turn on screen
   ld a, %10010000
@@ -87,9 +70,24 @@ Init:
   call render_msg
 
 loop:
+  ld c, 100
+  call wait
+
+.l
   halt
   nop
-  jr loop
+  ld a, [wNpal]
+  inc a
+  ld [wNpal], a
+  jr .l
+
+; c = frames to wait
+wait:
+.loop
+  halt
+  nop
+  dec c
+  jr nz, .loop
 
 font:
   incbin "c64_font.2bpp"
@@ -98,6 +96,18 @@ font:
 pal:
   dw $0000, $4B1C, $2616, $1592
 .end
+
+cls:
+  ld hl, wBuffer
+  ld bc, 20 * 32
+.clr
+  xor a
+  ld [hli], a
+  dec bc
+  ld a, c
+  or b
+  ret z
+  jr .clr
 
 ; hl: message
 render_msg:
@@ -144,6 +154,8 @@ msg:
 
 Vblank:
   push af
+  push bc
+  push hl
 
   ld a, HIGH(wBuffer)
   ldh [rVDMASRC], a
@@ -160,6 +172,28 @@ Vblank:
   ldh a, [rVDMALEN]
   cp $ff
   jr nz, .wait_dma
+  ; palette
+  ld a, %10000000 | $00
+  ldh [rBGPI], a
 
+  ld hl, pal
+  ld a, [wNpal]
+  sla a
+  sla a
+  sla a ; * 8
+  add l
+  ld l, a
+  ld a, h
+  adc 0
+  ld h, a
+  ld c, 8
+.pal_copy
+  ld a, [hli]
+  ldh [rBGPD], a
+  dec c
+  jr nz, .pal_copy
+
+  pop hl
+  pop bc
   pop af
   reti
