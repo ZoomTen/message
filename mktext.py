@@ -7,6 +7,8 @@ msgn = 0
 s += ("msg%d:" % msgn) + "\n"
 with open(sys.argv[1],"r") as txt:
   for i in txt.read().split("\n"):
+    if len(i) > 0 and i[0]=="#":
+      continue
     k = tuple(i.split(" ",1))
     if len(k) == 2:
       s += ("  db $%s, \"%s@\"" % k) + "\n"
