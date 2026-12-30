@@ -3,7 +3,7 @@
 all: main.gbc
 
 main.gbc: main.o
-	rgblink -o $@ $<
+	rgblink -o $@ -n main.sym $<
 	rgbfix -C -v $@
 
 main.o: main.asm c64_font.2bpp

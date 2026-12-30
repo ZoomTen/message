@@ -59,7 +59,7 @@ Init:
   ldh [rIE], a
   ei
 
-  xor a
+  ld a, 23
   ld [wNpal], a
 
 ; turn on screen
@@ -70,15 +70,11 @@ Init:
   call render_msg
 
 loop:
+.l
+  call fadein
   ld c, 100
   call wait
-
-.l
-  halt
-  nop
-  ld a, [wNpal]
-  inc a
-  ld [wNpal], a
+  call fadeout
   jr .l
 
 ; c = frames to wait
@@ -88,13 +84,60 @@ wait:
   nop
   dec c
   jr nz, .loop
+  ret
+
+fadein:
+  ld a, 23
+  ld [wNpal], a
+.loop
+  halt
+  nop
+  dec a
+  ld [wNpal], a
+  jr nz, .loop
+  ret
+
+fadeout:
+  xor a
+  ld [wNpal], a
+.loop
+  halt
+  nop
+  inc a
+  ld [wNpal], a
+  cp 23
+  jr nz, .loop
+  ret
 
 font:
   incbin "c64_font.2bpp"
 .end
 
 pal:
-  dw $0000, $4B1C, $2616, $1592
+  dw $0000, $4b1c, $2616, $1592
+  dw $0000, $46fb, $21f5, $0d71
+  dw $0000, $3eda, $19d4, $0930
+  dw $0000, $3a99, $1592, $050e
+  dw $0000, $3677, $1171, $00ed
+  dw $0000, $3256, $0d50, $00cc
+  dw $0000, $2a35, $052f, $008b
+  dw $0000, $25f4, $00ed, $0069
+  dw $0000, $21d2, $00cc, $0048
+  dw $0000, $1db1, $00ab, $0027
+  dw $0000, $1590, $008a, $0006
+  dw $0000, $114f, $0048, $0004
+  dw $0000, $0d2d, $0027, $0003
+  dw $0000, $090c, $0006, $0002
+  dw $0000, $00eb, $0005, $0001
+  dw $0000, $00aa, $0003, $0000
+  dw $0000, $0088, $0002, $0000
+  dw $0000, $0067, $0001, $0000
+  dw $0000, $0046, $0000, $0000
+  dw $0000, $0005, $0000, $0000
+  dw $0000, $0003, $0000, $0000
+  dw $0000, $0002, $0000, $0000
+  dw $0000, $0001, $0000, $0000
+  dw $0000, $0000, $0000, $0000 ; 23
 .end
 
 cls:
