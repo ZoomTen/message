@@ -13,6 +13,7 @@ SECTION "ram", wram0[$c000]
 wBuffer:: ds 20 * 32
 wNpal:: db
 
+
 SECTION "vblank_vec", rom0[$40]
 
 jp Vblank
@@ -133,12 +134,14 @@ cls:
 render_msg:
 .get_pos
   ld de, wBuffer
-  ld a, [hli]
+  ld a, [hl]
+  and %11110000
+  swap a
   add e
   ld e, a
 
   ld a, [hli]
-  and a
+  and %1111
   jr z, .skip_y
   ld b, a
   ld c, $20
@@ -167,10 +170,10 @@ render_msg:
   ret
 
 msg:
-;    X  Y  message
-  db 2, 7, "I really dont@"
-  db 6, 9, "know...@"
-  db 0, 0, -1 ; terminator
+;     XY  message
+  db $27, "I really dont@"
+  db $68, "know...@"
+  db $00, -1 ; terminator
 
 Vblank:
   push af
