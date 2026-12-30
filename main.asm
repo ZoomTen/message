@@ -12,7 +12,7 @@ SECTION "ram", wram0[$c000]
 
 wBuffer:: ds 20 * 32
 wNpal:: db
-
+wNmsg:: db
 
 SECTION "vblank_vec", rom0[$40]
 
@@ -64,19 +64,39 @@ Init:
   ld a, NPAL_RANGE
   ld [wNpal], a
 
+  xor a
+  ld [wNmsg], a
+
 ; turn on screen
   ld a, %10010000
   ld [rLCDC], a
 
-  ld hl, msg
-  call render_msg
-
 loop:
 .l
+  call cls
+  ld hl, msgptr
+  ld a, [wNmsg]
+  sla a
+  add l
+  ld l, a
+  ld a, h
+  adc 0
+  ld h, a
+  ld a, [hli]
+  ld h, [hl]
+  ld l, a
+  call render_msg
   call fadein
-  ld c, 100
+  ld c, 255
   call wait
   call fadeout
+  ld a, [wNmsg]
+  inc a
+  cp NMSG
+  jr c, .setmsg
+  xor a
+.setmsg
+  ld [wNmsg], a
   jr .l
 
 ; c = frames to wait
@@ -169,11 +189,7 @@ render_msg:
 .done
   ret
 
-msg:
-;     XY  message
-  db $27, "I really dont@"
-  db $68, "know...@"
-  db $00, -1 ; terminator
+  include "text.inc"
 
 Vblank:
   push af
