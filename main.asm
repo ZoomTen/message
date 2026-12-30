@@ -71,6 +71,9 @@ Init:
   ld a, %10010000
   ld [rLCDC], a
 
+  ld a, 0
+  call Music_Play
+
 loop:
 .l
   call cls
@@ -231,6 +234,8 @@ Vblank:
   ldh [rBGPD], a
   dec c
   jr nz, .pal_copy
+
+  call UpdateMusic
 
   pop hl
   pop bc

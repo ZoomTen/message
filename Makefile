@@ -2,11 +2,14 @@
 
 all: main.gbc
 
-main.gbc: main.o
-	rgblink -o $@ -n main.sym $<
+main.gbc: main.o sound.o
+	rgblink -o $@ -n main.sym $^
 	rgbfix -C -v $@
 
 main.o: main.asm npal.inc text.inc c64_font.2bpp
+	rgbasm -o $@ $<
+
+sound.o: sound_engine.asm
 	rgbasm -o $@ $<
 
 c64_font.2bpp: c64_font.png
