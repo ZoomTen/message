@@ -1,0 +1,5 @@
+*.gbc
+*.o
+*.sym
+*.inc
+*.2bpp 
