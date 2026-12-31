@@ -3,3 +3,4 @@
 *.sym
 *.inc
 *.2bpp 
+!sound/*.inc
